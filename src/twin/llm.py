@@ -11,7 +11,7 @@ _DIM_KWARG = {
 
 @lru_cache
 def get_chat_model(model: str | None = None):
-    return init_chat_model(model or settings.chat_model, temperature=settings.tempreature)
+    return init_chat_model(model or settings.chat_model, temperature=settings.temperature)
 
 @lru_cache
 def get_embeddings():
