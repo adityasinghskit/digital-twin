@@ -9,6 +9,10 @@ wheels/
 # Virtual environments
 .venv/
 
+# Personal data (the twin's source material)
+profile.md
+knowledge/
+
 # Secrets
 .env
 .env.*

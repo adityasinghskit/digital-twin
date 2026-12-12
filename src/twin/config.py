@@ -11,5 +11,8 @@ class Settings(BaseSettings):
     embedding_dim:int = 1536
     temperature:float = 0.3
     profile_path:str = "profile.md"
+    knowledge_dir:str = "knowledge"
+    retrieval_k:int = 4
+    retrieval_min_score:float = 0.0
 
 settings=Settings()

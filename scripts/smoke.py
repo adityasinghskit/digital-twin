@@ -11,7 +11,7 @@ assert len(vec) == settings.embedding_dim
 
 with engine.begin() as conn:
     conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
-    print("Postgres: ", conn.execute(text("SELECT version()")).scalar)
+    print("Postgres: ", conn.execute(text("SELECT version()")).scalar())
     print("pgvector:", conn.execute(text("SELECT extversion FROM pg_extension WHERE extname='vector'")).scalar())
 
 print("Phase 0 OK")
