@@ -11,7 +11,7 @@ wheels/
 
 # Personal data (the twin's source material)
 profile.md
-knowledge/
+/knowledge/
 
 # Secrets
 .env

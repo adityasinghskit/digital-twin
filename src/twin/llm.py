@@ -1,6 +1,8 @@
 from functools import lru_cache
+
 from langchain.chat_models import init_chat_model
 from langchain.embeddings import init_embeddings
+
 from twin.config import settings
 
 _DIM_KWARG = {

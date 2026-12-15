@@ -3,14 +3,26 @@ import sys
 
 from twin.config import settings
 
-HELP = "Commands: /reset  /history  /sources  /help  /exit"
+HELP = "Commands: /new  /history  /summary  /help  /exit"
 
 
-def chat() -> None:
+def chat(session_id: int | None) -> None:
     from twin.agent.agent import Conversation
+    from twin.memory import history
 
-    convo = Conversation()
-    print("Digital twin ready. Type /help for commands.\n")
+    user_id = history.get_or_create_user(settings.user_name)
+    if session_id is None:
+        session_id = history.create_session(user_id)
+        print(f"Started session {session_id}.")
+    else:
+        existing = history.get_session(session_id)
+        if existing is None or existing.user_id != user_id:
+            print(f"No session {session_id}. Run `twin sessions` to list yours.")
+            return
+        print(f"Resuming session {session_id}.")
+
+    convo = Conversation(session_id)
+    print(f"Resume later with: twin --session {session_id}   (/help for commands)\n")
 
     while True:
         try:
@@ -25,17 +37,15 @@ def chat() -> None:
             break
         if user_input == "/help":
             print(HELP); continue
-        if user_input == "/reset":
-            convo.reset(); print("(conversation cleared)"); continue
-        if user_input == "/history":
-            for m in convo.messages:
-                print(f"[{m.type}] {m.text}")
-            continue
-        if user_input == "/sources":
-            if not convo.last_hits:
-                print("(no notes used last turn)")
-            for h in convo.last_hits:
-                print(f"  {h.score:.3f}  {h.source}")
+        if user_input == "/new":
+            convo.session_id = history.create_session(user_id)
+            print(f"(started session {convo.session_id})"); continue
+        if user_input in ("/history", "/summary"):
+            summary, msgs = history.load_window(convo.session_id)
+            print(f"[summary] {summary or '(none yet)'}")
+            if user_input == "/history":
+                for m in msgs:
+                    print(f"[{m.type}] {m.text}")
             continue
 
         print("twin> ", end="", flush=True)
@@ -54,29 +64,23 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8")  # Windows console + emoji
 
     parser = argparse.ArgumentParser(prog="twin", description="Your digital twin.")
+    parser.add_argument("--session", type=int, help="resume a session by id")
     sub = parser.add_subparsers(dest="cmd")
-
-    p_ingest = sub.add_parser("ingest", help="embed notes into the knowledge base")
-    p_ingest.add_argument("path", nargs="?", default=settings.knowledge_dir)
-
-    p_search = sub.add_parser("search", help="debug retrieval: show nearest chunks")
-    p_search.add_argument("query")
-    p_search.add_argument("-k", type=int, default=5)
+    sub.add_parser("sessions", help="list your sessions")
 
     args = parser.parse_args()
 
-    if args.cmd == "ingest":
-        from twin.knowledge.ingest import ingest_path
-        ingest_path(args.path)
-    elif args.cmd == "search":
-        from twin.knowledge.retriever import search
-        hits = search(args.query, k=args.k, min_score=-1)  # -1: show everything
-        if not hits:
-            print("(knowledge base is empty; run `twin ingest` first)")
-        for h in hits:
-            print(f"{h.score:.3f}  {h.source}\n    {h.content[:150]!r}\n")
+    if args.cmd == "sessions":
+        from twin.memory import history
+        user_id = history.get_or_create_user(settings.user_name)
+        rows = history.list_sessions(user_id)
+        if not rows:
+            print("(no sessions yet; run `twin` to start one)")
+        for s in rows:
+            preview = (s.preview or "")[:60]
+            print(f"{s.id:>4}  {s.updated_at:%Y-%m-%d %H:%M}  {s.n:>3} msgs  {preview!r}")
     else:
-        chat()
+        chat(args.session)
 
 
 if __name__ == "__main__":

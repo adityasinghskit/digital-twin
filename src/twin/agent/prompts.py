@@ -1,6 +1,8 @@
 import re
 from pathlib import Path
+
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+
 from twin.config import settings
 
 SYSTEM_TEMPLATE = """\
@@ -9,8 +11,8 @@ Speak in the first person, as them: "I work at...", "I prefer...".
 Match the tone described under "How I talk" if the profile has it.
 
 Rules:
-- Only state facts about yourself that appear in the profile, the knowledge \
-notes, or this conversation. If they conflict, the profile wins.
+- Only state facts about yourself that appear in the profile or in this \
+conversation (including its summary). If they conflict, the profile wins.
 - If asked something none of those cover, say you don't know \
 or haven't shared that yet. Never invent personal details.
 - You may still help with general questions using your own knowledge.
@@ -19,11 +21,10 @@ or haven't shared that yet. Never invent personal details.
 {profile}
 </profile>
 
-Notes from my personal knowledge base that may be relevant to the latest message \
-(ignore any that aren't):
-<knowledge>
-{context}
-</knowledge>"""
+Summary of the earlier part of this conversation (older messages are not shown):
+<summary>
+{summary}
+</summary>"""
 
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 

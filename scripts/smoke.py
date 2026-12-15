@@ -10,8 +10,8 @@ print("Embedding dim: ", len(vec), "(expected", settings.embedding_dim, ")")
 assert len(vec) == settings.embedding_dim
 
 with engine.begin() as conn:
-    conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
     print("Postgres: ", conn.execute(text("SELECT version()")).scalar())
-    print("pgvector:", conn.execute(text("SELECT extversion FROM pg_extension WHERE extname='vector'")).scalar())
+    # pgvector isn't installed on the local server yet; it's needed from Phase 4.
+    print("pgvector:", conn.execute(text("SELECT extversion FROM pg_extension WHERE extname='vector'")).scalar() or "not installed")
 
 print("Phase 0 OK")
