@@ -3,12 +3,12 @@ import sys
 
 from twin.config import settings
 
-HELP = "Commands: /new  /history  /summary  /help  /exit"
+HELP = "Commands: /new  /history  /summary  /facts  /help  /exit"
 
 
 def chat(session_id: int | None) -> None:
     from twin.agent.agent import Conversation
-    from twin.memory import history
+    from twin.memory import facts, history
 
     user_id = history.get_or_create_user(settings.user_name)
     if session_id is None:
@@ -21,7 +21,7 @@ def chat(session_id: int | None) -> None:
             return
         print(f"Resuming session {session_id}.")
 
-    convo = Conversation(session_id)
+    convo = Conversation(session_id, user_id)
     print(f"Resume later with: twin --session {session_id}   (/help for commands)\n")
 
     while True:
@@ -40,6 +40,8 @@ def chat(session_id: int | None) -> None:
         if user_input == "/new":
             convo.session_id = history.create_session(user_id)
             print(f"(started session {convo.session_id})"); continue
+        if user_input == "/facts":
+            print(facts.format_facts(facts.list_facts(user_id))); continue
         if user_input in ("/history", "/summary"):
             summary, msgs = history.load_window(convo.session_id)
             print(f"[summary] {summary or '(none yet)'}")

@@ -99,14 +99,20 @@ def load_window(session_id: int) -> tuple[str, list[BaseMessage]]:
         return chat.summary, [to_lc(r) for r in rows]
 
 
-def save_turn(session_id: int, human: str, ai: str) -> None:
-    """Both messages in one commit: a turn is saved whole or not at all."""
+def save_turn(session_id: int, human: str, ai: str) -> int:
+    """Both messages in one commit: a turn is saved whole or not at all.
+
+    Returns the id of the human message.
+    """
     with SessionLocal() as db:
+        saved = []
         for role, text in (("human", human), ("ai", ai)):
             tokens = count_tokens_approximately([_TYPES[role](text)])
-            db.add(Message(session_id=session_id, role=role, content=text, tokens=tokens))
+            saved.append(Message(session_id=session_id, role=role, content=text, tokens=tokens))
+        db.add_all(saved)
         db.get(ChatSession, session_id).updated_at = func.now()
         db.commit()
+        return saved[0].id
 
 
 def split_for_summary(rows: Sequence[Message], max_tokens: int, keep_tokens: int) -> int:
