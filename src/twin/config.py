@@ -15,5 +15,6 @@ class Settings(BaseSettings):
     history_max_tokens: int = 2000   # unsummarized history allowed before folding
     history_keep_tokens: int = 800   # newest history kept word for word after folding
     fact_min_confidence: float = 0.6  # extracted facts below this are ignored
+    retrieval_k: int = 5  # memories added to the prompt each turn
 
 settings=Settings()

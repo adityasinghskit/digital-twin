@@ -2,14 +2,16 @@ import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from twin.db.models import Base, User, UserFact
+from twin.db.models import Base, ChatSession, Message, User, UserFact
 from twin.memory.facts import FactOp, apply_ops
 
 
 @pytest.fixture
 def db():
     engine = create_engine("sqlite://")  # in memory, so your real DB is never touched
-    Base.metadata.create_all(engine)
+    # SQLite has no vector type, so leave memory_chunks out.
+    tables = [m.__table__ for m in (User, ChatSession, Message, UserFact)]
+    Base.metadata.create_all(engine, tables=tables)
     with Session(engine) as session:
         session.add_all([User(id=1, name="a"), User(id=2, name="b")])
         session.flush()
